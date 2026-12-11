@@ -1,11 +1,11 @@
 export const INSTAGRAM_HANDLE = "divertimania2";
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
 
-// Datos del perfil de Instagram (@divertimania2), tomados del perfil en octubre 2026.
+// Datos del perfil de Instagram (@divertimania2), tomados del perfil en octubre 2026; seguidores al 11-dic-2026.
 // Actualizarlos a mano cuando cambien.
 export const PERFIL_IG = {
   publicaciones: "1.060",
-  seguidores: "17,9 mil",
+  seguidores: "18,6 mil",
   bio: [
     { icono: "🤩", texto: "Creamos momentos inolvidables" },
     { icono: "🪅", texto: "Bodas · 15 años · corporativos y fiestas infantiles" },
