@@ -9,7 +9,17 @@ export type NovedadHero = {
   fotos: string[];
   ctaTexto: string;
   ctaUrl: string | null;
+  /** Segundo botón (opcional). */
+  cta2Texto: string | null;
+  cta2Url: string | null;
+  /** Las fotos son afiches: se muestran completos junto al texto, sin recortar. */
+  afiche: boolean;
 };
+
+/** true si la dirección sale del sitio (tiquemax, WhatsApp…): se abre en otra pestaña. */
+export function esEnlaceExterno(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
 
 /** «2026-12-01» → Date a mediodía (UTC), para que el día no se corra por la zona horaria. Vacío → null. */
 export function fechaDeFormulario(valor: string | null | undefined, finDeDia = false): Date | null {

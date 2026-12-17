@@ -11,6 +11,9 @@ const schema = z.object({
   fotoUrl: z.string().trim().nullable().optional().or(z.literal("")),
   ctaTexto: z.string().trim().min(1),
   ctaUrl: z.string().trim().optional().or(z.literal("")),
+  cta2Texto: z.string().trim().nullable().optional().or(z.literal("")),
+  cta2Url: z.string().trim().nullable().optional().or(z.literal("")),
+  afiche: z.boolean().optional(),
   activo: z.boolean(),
   orden: z.number().int(),
   fechaInicio: z.string().trim().nullable().optional(),
@@ -35,6 +38,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       ...data,
       fotoUrl: data.fotoUrl || null,
       ctaUrl: data.ctaUrl || null,
+      cta2Texto: data.cta2Texto || null,
+      cta2Url: data.cta2Url || null,
       // Si no se envían las fechas (por ejemplo, al activar o desactivar), se conservan las que ya tiene.
       ...(data.fechaInicio !== undefined ? { fechaInicio: fechaDeFormulario(data.fechaInicio) } : {}),
       ...(data.fechaFin !== undefined ? { fechaFin: fechaDeFormulario(data.fechaFin, true) } : {}),

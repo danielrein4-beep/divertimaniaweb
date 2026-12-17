@@ -33,7 +33,7 @@ export default async function Home() {
         ],
       },
       orderBy: { orden: "asc" },
-      select: { id: true, titulo: true, badge: true, descripcion: true, fotoUrl: true, fotos: true, ctaTexto: true, ctaUrl: true },
+      select: { id: true, titulo: true, badge: true, descripcion: true, fotoUrl: true, fotos: true, ctaTexto: true, ctaUrl: true, cta2Texto: true, cta2Url: true, afiche: true },
     }),
     prisma.servicio.findMany({
       where: { activo: true, categoria: "Personajes", subcategoria: { not: "Adultos" }, soloAdultos: false, fotoUrl: { not: null } },

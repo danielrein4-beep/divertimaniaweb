@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import MaskedHeading from "@/components/site/MaskedHeading";
 import { useMiFiesta } from "@/context/MiFiestaContext";
 import { INSTAGRAM_URL, PERFIL_IG } from "@/lib/site";
 import { useConexionLigera } from "@/lib/useConexionLigera";
-import type { NovedadHero } from "@/lib/novedades";
+import { esEnlaceExterno, type NovedadHero } from "@/lib/novedades";
 
 // Dentro de las letras: mezcla de 8 s con los tramos más vivos (neón, aros LED, Minnie, Candy y escenario) teñidos con los colores de la marca,
 // 743 KB, sin audio. Con conexión lenta o ahorro de datos queda su primer cuadro como imagen fija.
@@ -20,7 +20,32 @@ const SEGUNDOS_DIVERTIMANIA = 3;
 const SEGUNDOS_NOVEDAD = 10;
 const SEGUNDOS_POR_FOTO = 2.8;
 
-/** Novedad de temporada: fotos a pantalla completa que se funden una con otra, título grande y botón. */
+/** Botón de la novedad: los enlaces que salen del sitio (tiquemax, WhatsApp) se abren en otra pestaña. */
+function BotonNovedad({ href, principal, children }: { href: string; principal?: boolean; children: ReactNode }) {
+  const clase = principal
+    ? "touch-target group w-full gap-2 rounded-full bg-neon-green px-8 text-base font-bold text-background shadow-[0_0_30px_rgba(168,255,48,0.4)] transition-transform hover:scale-[1.03] sm:w-auto"
+    : "touch-target w-full rounded-full border border-white/30 bg-black/40 px-8 text-base font-semibold backdrop-blur-sm transition-colors hover:border-neon-green hover:text-neon-green sm:w-auto";
+  const contenido = (
+    <>
+      {children}
+      {principal && <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden />}
+    </>
+  );
+  return esEnlaceExterno(href) ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={clase}>
+      {contenido}
+    </a>
+  ) : (
+    <Link href={href} className={clase}>
+      {contenido}
+    </Link>
+  );
+}
+
+/**
+ * Novedad de temporada. Normal: fotos a pantalla completa que se funden, título grande y botón.
+ * Afiche: el afiche se ve completo (sin recortar) junto al texto, con el mismo afiche borroso de fondo.
+ */
 function SlideNovedad({ novedad, visible }: { novedad: NovedadHero; visible: boolean }) {
   const fotos = novedad.fotos;
   const [foto, setFoto] = useState(0);
@@ -36,6 +61,39 @@ function SlideNovedad({ novedad, visible }: { novedad: NovedadHero; visible: boo
 
   const palabras = novedad.titulo.split(" ");
   const ultima = palabras.pop();
+  const destino = novedad.ctaUrl || "/catalogo";
+  const segundo =
+    novedad.cta2Texto && novedad.cta2Url
+      ? { texto: novedad.cta2Texto, href: novedad.cta2Url }
+      : destino !== "/catalogo"
+        ? { texto: "Ver catálogo", href: "/catalogo" }
+        : null;
+  const fundido = (i: number) =>
+    `transition-opacity duration-[1400ms] motion-reduce:transition-none ${i === foto ? "opacity-100" : "opacity-0"}`;
+
+  const texto = (
+    <div className="flex max-w-4xl flex-col items-start gap-4">
+      <span className="rounded-full bg-neon-green px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-background">
+        {novedad.badge}
+      </span>
+      <h2
+        className={`font-display font-extrabold uppercase leading-[0.92] tracking-tight text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${
+          novedad.afiche ? "text-[clamp(2rem,7vw,4.6rem)]" : "text-[clamp(2.4rem,9.5vw,6.6rem)]"
+        }`}
+      >
+        {palabras.join(" ")} <span className="text-neon-green">{ultima}</span>
+      </h2>
+      <p className={`max-w-lg leading-relaxed text-foreground/90 ${novedad.afiche ? "text-sm sm:text-lg" : "text-base sm:text-lg"}`}>
+        {novedad.descripcion}
+      </p>
+      <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <BotonNovedad href={destino} principal>
+          {novedad.ctaTexto}
+        </BotonNovedad>
+        {segundo && <BotonNovedad href={segundo.href}>{segundo.texto}</BotonNovedad>}
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -43,48 +101,61 @@ function SlideNovedad({ novedad, visible }: { novedad: NovedadHero; visible: boo
       inert={!visible}
       className={`absolute inset-0 z-10 transition-opacity duration-1000 motion-reduce:transition-none ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      {fotos.map((src, i) => (
-        <Image
-          key={src}
-          src={src}
-          alt=""
-          fill
-          priority={i === 0}
-          sizes="100vw"
-          className={`object-cover transition-opacity duration-[1400ms] motion-reduce:transition-none ${i === foto ? "opacity-100" : "opacity-0"}`}
-        />
-      ))}
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-background/15 lg:bg-gradient-to-r lg:from-background lg:via-background/70 lg:to-background/10" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+      {novedad.afiche ? (
+        <>
+          {/* Fondo: el mismo afiche, borroso y apagado */}
+          {fotos.map((src, i) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              fill
+              sizes="50vw"
+              className={`scale-110 object-cover opacity-45 blur-2xl ${fundido(i)}`}
+            />
+          ))}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30 lg:bg-gradient-to-r lg:from-background lg:via-background/75 lg:to-background/20" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
 
-      <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-24 pt-24 sm:px-6 lg:justify-center lg:pb-16">
-        <div className="flex max-w-4xl flex-col items-start gap-4">
-          <span className="rounded-full bg-neon-green px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-background">
-            {novedad.badge}
-          </span>
-          <h2 className="font-display text-[clamp(2.4rem,9.5vw,6.6rem)] font-extrabold uppercase leading-[0.92] tracking-tight text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
-            {palabras.join(" ")} <span className="text-neon-green">{ultima}</span>
-          </h2>
-          <p className="max-w-lg text-base leading-relaxed text-foreground/90 sm:text-lg">{novedad.descripcion}</p>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link
-              href={novedad.ctaUrl || "/catalogo"}
-              className="touch-target group w-full gap-2 rounded-full bg-neon-green px-8 text-base font-bold text-background shadow-[0_0_30px_rgba(168,255,48,0.4)] transition-transform hover:scale-[1.03] sm:w-auto"
-            >
-              {novedad.ctaTexto}
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
-            {(novedad.ctaUrl || "/catalogo") !== "/catalogo" && (
-              <Link
-                href="/catalogo"
-                className="touch-target w-full rounded-full border border-white/30 bg-black/40 px-8 text-base font-semibold backdrop-blur-sm transition-colors hover:border-neon-green hover:text-neon-green sm:w-auto"
-              >
-                Ver catálogo
-              </Link>
-            )}
+          <div className="relative mx-auto grid h-full max-w-6xl content-end items-center gap-5 px-4 pb-20 pt-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center lg:gap-12 lg:pb-16">
+            {/* El afiche completo, sin recortar */}
+            <div className="relative mx-auto aspect-[4/5] h-[36svh] max-h-[680px] overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.65)] ring-1 ring-white/15 lg:order-last lg:h-[70svh]">
+              {fotos.map((src, i) => (
+                <Image
+                  key={src}
+                  src={src}
+                  alt={i === foto ? `Afiche: ${novedad.titulo}` : ""}
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 1024px) 560px, 80vw"
+                  className={`object-contain ${fundido(i)}`}
+                />
+              ))}
+            </div>
+            {texto}
           </div>
-        </div>
-      </div>
+        </>
+      ) : (
+        <>
+          {fotos.map((src, i) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              fill
+              priority={i === 0}
+              sizes="100vw"
+              className={`object-cover ${fundido(i)}`}
+            />
+          ))}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-background/15 lg:bg-gradient-to-r lg:from-background lg:via-background/70 lg:to-background/10" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+
+          <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-24 pt-24 sm:px-6 lg:justify-center lg:pb-16">
+            {texto}
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -155,6 +155,9 @@ model Novedad {
   fotos       String? // fotos extra de fondo del Inicio, separadas por coma (se van pasando con fundido)
   ctaTexto    String    @default("Consultar disponibilidad")
   ctaUrl      String?
+  cta2Texto   String? // segundo botón (opcional), por ejemplo «Pedir mi código» por WhatsApp
+  cta2Url     String?
+  afiche      Boolean   @default(false) // true = las fotos son afiches: se ven completos (sin recortar) junto al texto
   activo      Boolean   @default(true)
   fechaInicio DateTime?
   fechaFin    DateTime?

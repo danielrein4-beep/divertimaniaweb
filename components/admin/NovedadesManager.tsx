@@ -16,13 +16,16 @@ type Novedad = {
   fotoUrl: string | null;
   ctaTexto: string;
   ctaUrl: string | null;
+  cta2Texto?: string | null;
+  cta2Url?: string | null;
+  afiche?: boolean;
   activo: boolean;
   orden: number;
   fechaInicio?: string | null;
   fechaFin?: string | null;
 };
 
-const FORMULARIO_VACIO = { badge: "", titulo: "", descripcion: "", fotoUrl: "", ctaTexto: "Consultar disponibilidad", ctaUrl: "", fechaInicio: "", fechaFin: "" };
+const FORMULARIO_VACIO = { badge: "", titulo: "", descripcion: "", fotoUrl: "", ctaTexto: "Consultar disponibilidad", ctaUrl: "", cta2Texto: "", cta2Url: "", afiche: false, fechaInicio: "", fechaFin: "" };
 
 const SECCIONES = ["Personajes", "Servicios para tu fiesta", "Celebraciones"];
 
@@ -128,6 +131,37 @@ export default function NovedadesManager({ iniciales, fichas }: { iniciales: Nov
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
+            Segundo botón (opcional)
+            <input
+              placeholder="Pedir mi código"
+              value={form.cta2Texto}
+              onChange={(e) => setForm({ ...form, cta2Texto: e.target.value })}
+              className="rounded-lg border border-border bg-background px-3 py-2 outline-none focus:border-neon-green"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            ¿A dónde lleva el segundo botón?
+            <input
+              placeholder="https://api.whatsapp.com/send?phone=58…"
+              value={form.cta2Url}
+              onChange={(e) => setForm({ ...form, cta2Url: e.target.value })}
+              className="rounded-lg border border-border bg-background px-3 py-2 outline-none focus:border-neon-green"
+            />
+          </label>
+        </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={form.afiche}
+            onChange={(e) => setForm({ ...form, afiche: e.target.checked })}
+            className="mt-0.5 h-4 w-4 accent-neon-green"
+          />
+          <span>
+            La foto es un afiche (vertical, con texto): se muestra completo junto al texto, sin recortar.
+          </span>
+        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-sm">
             Se muestra desde (opcional)
             <input
               type="date"
@@ -169,6 +203,7 @@ export default function NovedadesManager({ iniciales, fichas }: { iniciales: Nov
                 {n.titulo} {!n.activo && <span className="text-xs text-muted">(inactiva)</span>}
               </p>
               <p className="mt-1 text-xs text-muted">{n.descripcion}</p>
+              {n.afiche && <p className="mt-1 text-xs text-muted">Se muestra como afiche completo.</p>}
               {(n.fechaInicio || n.fechaFin) && (
                 <p className="mt-1 text-xs text-muted">
                   {n.fechaInicio ? `Desde ${formatoFecha(n.fechaInicio)}` : "Desde ya"} · {n.fechaFin ? `hasta ${formatoFecha(n.fechaFin)}` : "sin fecha de salida"}

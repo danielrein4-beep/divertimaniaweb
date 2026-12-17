@@ -16,6 +16,9 @@ const schema = z.object({
   fotoUrl: z.string().trim().nullable().optional().or(z.literal("")),
   ctaTexto: z.string().trim().min(1).default("Consultar disponibilidad"),
   ctaUrl: z.string().trim().optional().or(z.literal("")),
+  cta2Texto: z.string().trim().nullable().optional().or(z.literal("")),
+  cta2Url: z.string().trim().nullable().optional().or(z.literal("")),
+  afiche: z.boolean().default(false),
   activo: z.boolean().default(true),
   orden: z.number().int().default(0),
   // Desde cuándo y hasta cuándo se muestra en el Inicio (vacío = sin límite).
@@ -39,6 +42,8 @@ export async function POST(request: NextRequest) {
       ...data,
       fotoUrl: data.fotoUrl || null,
       ctaUrl: data.ctaUrl || null,
+      cta2Texto: data.cta2Texto || null,
+      cta2Url: data.cta2Url || null,
       fechaInicio: fechaDeFormulario(data.fechaInicio),
       fechaFin: fechaDeFormulario(data.fechaFin, true),
     },
