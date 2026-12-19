@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import MaskedHeading from "@/components/site/MaskedHeading";
 import { useMiFiesta } from "@/context/MiFiestaContext";
 import { INSTAGRAM_URL, PERFIL_IG } from "@/lib/site";
 import { useConexionLigera } from "@/lib/useConexionLigera";
-import { esEnlaceExterno, type NovedadHero } from "@/lib/novedades";
+import { esEnlaceExterno, esVideo, posterDeVideo, type NovedadHero } from "@/lib/novedades";
 
 // Dentro de las letras: mezcla de 8 s con los tramos más vivos (neón, aros LED, Minnie, Candy y escenario) teñidos con los colores de la marca,
 // 743 KB, sin audio. Con conexión lenta o ahorro de datos queda su primer cuadro como imagen fija.
@@ -18,6 +18,8 @@ const POSTER_TITULO = "/videos/titulo-portada-neon.jpg";
 // Divertimanía se ve 3 segundos; después entra la novedad de la temporada (si hay una vigente) con sus fotos pasando con fundido.
 const SEGUNDOS_DIVERTIMANIA = 3;
 const SEGUNDOS_NOVEDAD = 10;
+// Una novedad con video (afiche) se queda lo que dura el video, para verlo completo.
+const SEGUNDOS_NOVEDAD_CON_VIDEO = 19;
 const SEGUNDOS_POR_FOTO = 2.8;
 
 /** Botón de la novedad: los enlaces que salen del sitio (tiquemax, WhatsApp) se abren en otra pestaña. */
@@ -46,18 +48,33 @@ function BotonNovedad({ href, principal, children }: { href: string; principal?:
  * Novedad de temporada. Normal: fotos a pantalla completa que se funden, título grande y botón.
  * Afiche: el afiche se ve completo (sin recortar) junto al texto, con el mismo afiche borroso de fondo.
  */
-function SlideNovedad({ novedad, visible }: { novedad: NovedadHero; visible: boolean }) {
+function SlideNovedad({ novedad, visible, ligera }: { novedad: NovedadHero; visible: boolean; ligera: boolean }) {
   const fotos = novedad.fotos;
   const [foto, setFoto] = useState(0);
+  const videos = useRef<Record<string, HTMLVideoElement | null>>({});
+  const conVideo = novedad.afiche && fotos.some(esVideo);
+
+  // El video corre solo mientras su diapositiva está a la vista, y arranca desde el principio.
+  useEffect(() => {
+    for (const [src, v] of Object.entries(videos.current)) {
+      if (!v) continue;
+      if (visible && src === fotos[foto]) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    }
+  }, [visible, foto, fotos]);
 
   useEffect(() => {
-    if (!visible || fotos.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!visible || fotos.length < 2 || conVideo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => setFoto((f) => (f + 1) % fotos.length), SEGUNDOS_POR_FOTO * 1000);
     return () => {
       window.clearInterval(id);
       setFoto(0);
     };
-  }, [visible, fotos.length]);
+  }, [visible, fotos.length, conVideo]);
 
   const palabras = novedad.titulo.split(" ");
   const ultima = palabras.pop();
@@ -107,7 +124,7 @@ function SlideNovedad({ novedad, visible }: { novedad: NovedadHero; visible: boo
           {fotos.map((src, i) => (
             <Image
               key={src}
-              src={src}
+              src={esVideo(src) ? posterDeVideo(src) : src}
               alt=""
               fill
               sizes="50vw"
@@ -119,18 +136,35 @@ function SlideNovedad({ novedad, visible }: { novedad: NovedadHero; visible: boo
 
           <div className="relative mx-auto grid h-full max-w-6xl content-end items-center gap-5 px-4 pb-20 pt-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center lg:gap-12 lg:pb-16">
             {/* El afiche completo, sin recortar */}
-            <div className="relative mx-auto aspect-[4/5] h-[36svh] max-h-[680px] overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.65)] ring-1 ring-white/15 lg:order-last lg:h-[70svh]">
-              {fotos.map((src, i) => (
+            <div className={`relative mx-auto ${conVideo ? "aspect-[9/16]" : "aspect-[4/5]"} h-[36svh] max-h-[680px] overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.65)] ring-1 ring-white/15 lg:order-last lg:h-[70svh]`}>
+              {fotos.map((src, i) =>
+                esVideo(src) && !ligera ? (
+                  <video
+                    key={src}
+                    ref={(v) => {
+                      videos.current[src] = v;
+                    }}
+                    src={src}
+                    poster={posterDeVideo(src)}
+                    muted
+                    loop
+                    playsInline
+                    preload={visible ? "auto" : "none"}
+                    aria-label={`Video: ${novedad.titulo}`}
+                    className={`absolute inset-0 h-full w-full object-cover ${fundido(i)}`}
+                  />
+                ) : (
                 <Image
                   key={src}
-                  src={src}
+                  src={esVideo(src) ? posterDeVideo(src) : src}
                   alt={i === foto ? `Afiche: ${novedad.titulo}` : ""}
                   fill
                   priority={i === 0}
                   sizes="(min-width: 1024px) 560px, 80vw"
-                  className={`object-contain ${fundido(i)}`}
+                  className={`${esVideo(src) ? "object-cover" : "object-contain"} ${fundido(i)}`}
                 />
-              ))}
+                ),
+              )}
             </div>
             {texto}
           </div>
@@ -171,10 +205,11 @@ export default function Hero({ novedades, categorias }: { novedades: NovedadHero
   useEffect(() => {
     if (total < 2 || pausado) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const segundos = actual === 0 ? SEGUNDOS_DIVERTIMANIA : SEGUNDOS_NOVEDAD;
+    const enVideo = actual > 0 && novedades[actual - 1]?.afiche && novedades[actual - 1].fotos.some(esVideo);
+    const segundos = actual === 0 ? SEGUNDOS_DIVERTIMANIA : enVideo ? SEGUNDOS_NOVEDAD_CON_VIDEO : SEGUNDOS_NOVEDAD;
     const id = window.setTimeout(() => setActual((a) => (a + 1) % total), segundos * 1000);
     return () => window.clearTimeout(id);
-  }, [actual, pausado, total]);
+  }, [actual, pausado, total, novedades]);
 
   return (
     <section className="relative isolate overflow-hidden">
@@ -272,7 +307,7 @@ export default function Hero({ novedades, categorias }: { novedades: NovedadHero
 
       {/* Novedades de temporada: cubren toda la portada */}
       {novedades.map((n, i) => (
-        <SlideNovedad key={n.id} novedad={n} visible={actual === i + 1} />
+        <SlideNovedad key={n.id} novedad={n} visible={actual === i + 1} ligera={ligera} />
       ))}
     </section>
   );

@@ -16,6 +16,16 @@ export type NovedadHero = {
   afiche: boolean;
 };
 
+/** true si la «foto» es un video (.mp4/.webm): en modo afiche se reproduce dentro del marco, sin sonido. */
+export function esVideo(src: string): boolean {
+  return /\.(mp4|webm)$/i.test(src);
+}
+
+/** Imagen fija de un video: el mismo nombre en .jpg (portada, fondo borroso y conexión lenta). */
+export function posterDeVideo(src: string): string {
+  return src.replace(/\.(mp4|webm)$/i, ".jpg");
+}
+
 /** true si la dirección sale del sitio (tiquemax, WhatsApp…): se abre en otra pestaña. */
 export function esEnlaceExterno(url: string): boolean {
   return /^https?:\/\//i.test(url);

@@ -105,6 +105,10 @@ export const GRADUACION: Fiesta = {
 export const NAVIDAD: Fiesta = {
   ocasion: "navidad",
   ruta: "navidad",
+  fotosExtra: [
+    { url: "/images/circo-santa-2026-gracias-san-cristobal.jpg", servicio: "El Circo de Santa" },
+    { url: "/videos/circo-santa-2026-san-cristobal.jpg", servicio: "El Circo de Santa" },
+  ],
   h1: "Navidad con magia para los niños",
   bajada: "Personajes navideños, animación y shows para fiestas de familia, colegios y empresas.",
   porque: [

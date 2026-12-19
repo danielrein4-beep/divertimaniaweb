@@ -13,6 +13,8 @@ export const FOTOS = [
   { label: "Show de Plim Plim", src: "/images/plim-plim-animacion.png" },
   { label: "Pascua y Conejos", src: "/images/pascua-conejos-recreacion.png" },
   { label: "Navidad con Mickey", src: "/images/mickey-navidad-show-hd.jpg" },
+  { label: "El Circo de Santa", src: "/images/circo-santa-2026-gracias-san-cristobal.jpg" },
+  { label: "El Circo de Santa", src: "/videos/circo-santa-2026-san-cristobal.jpg" },
   { label: "Casa de Mickey Mouse", src: "/images/minnie.jpg" },
   { label: "Casa de Mickey Mouse", src: "/images/mickey-minnie-graduacion.jpg" },
   { label: "Show según temática", src: "/images/show-tematico-catrina.jpg" },

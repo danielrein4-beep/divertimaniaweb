@@ -56,10 +56,13 @@ export default async function PaginaFiesta({ params }: Props) {
 
   const mensaje = `Hola Divertimania, vengo de la página de ${fiesta.nombre.toLowerCase()} y quiero cotizar para mi evento.`;
   const enlace = buildWhatsAppLink(whatsapp, mensaje);
-  const fotos = servicios.flatMap((s) => [
+  const fotos = [
+    ...(fiesta.fotosExtra ?? []),
+    ...servicios.flatMap((s) => [
     ...(s.fotoUrl ? [{ url: s.fotoUrl, servicio: s.nombre }] : []),
-    ...s.media.filter((m) => m.tipo === "FOTO").map((m) => ({ url: m.url, servicio: s.nombre })),
-  ]);
+      ...s.media.filter((m) => m.tipo === "FOTO").map((m) => ({ url: m.url, servicio: s.nombre })),
+    ]),
+  ];
 
   // Para Google: el servicio que se ofrece y sus preguntas frecuentes.
   const datos = [

@@ -21,6 +21,8 @@ export type Fiesta = {
   paquetes: Paquete[];
   preguntas: Pregunta[];
   seo: { titulo: string; descripcion: string };
+  /** Fotos propias de la ocasión que van primero en su galería (además de las de los servicios). */
+  fotosExtra?: { url: string; servicio: string }[];
   /** Otras ocasiones cuyos servicios también sirven aquí (ej. gender reveal usa los de baby shower). */
   tambienServicios?: OcasionSlug[];
 };
